@@ -83,6 +83,9 @@ details.ans{border:2px dashed var(--coral)}
 .val input{flex:1;min-width:0;font:inherit;font-size:18px;padding:10px 12px;border-radius:10px;border:2px solid var(--panel2);background:var(--panel);color:var(--ink)}
 .fb{margin:8px 0 0;color:var(--coral);font-weight:700;min-height:1.4em}
 .win{margin:16px 0 0;padding:12px;border-radius:12px;background:var(--bg);border:2px solid var(--good);color:var(--good);font-weight:800}
+.guide{border:2px dotted var(--gold)}
+.guide summary{color:var(--gold)}
+.guide ol,.guide ul{padding-left:20px;margin:6px 0}
 .parent{font-size:14px;color:var(--gold);margin-top:12px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
@@ -141,6 +144,7 @@ details.ans{border:2px dashed var(--coral)}
     <summary>Pour les parents : matériel et astuces</summary>
     <ul>
       <li>Les portes s'ouvrent à la date du jour. Le bouton « Mode parent » ouvre tout pour préparer.</li>
+      <li>Les jours avec un code (1, 6, 7, 8, 10, 14, 15, 21, 23) ont un « Guide pour les parents » en bas de la fiche, avec la méthode pas à pas.</li>
       <li>Chaque énigme a deux indices et une réponse cachés. Laissez-les d'abord chercher sans.</li>
       <li>Matériel : jour 3 papier quadrillé, jour 5 œuf, sel et verres, jour 12 bouteille, huile, colorant alimentaire et comprimé effervescent, jour 21 trois gobelets et une pièce, jour 24 petit cadenas à 4 chiffres (facultatif).</li>
       <li>Idée récompense : jours 15 et 24, la réponse désigne un endroit où vous pouvez cacher une petite surprise.</li>
@@ -404,6 +408,32 @@ function check(n,v){
   return (c.inc||[]).every(w=>sq.includes(w))&&(c.tok||[]).every(w=>tk.includes(w));
 }
 
+
+const G={
+1:`<p>Le Glitch lit l'alphabet à l'envers : A devient Z, B devient Y, etc. Voici la table (les deux lignes se répondent dans les deux sens) :</p><span class="code">A B C D E F G H I J K L M
+Z Y X W V U T S R Q P O N</span><p>Exemple : CHAT s'écrit XSZG. Pour le premier mot du message : O donne L et V donne E, donc LE. Il suffit de faire pareil pour les autres lettres.</p>`,
+3:`<p>Chaque ligne fait 8 cases. Le 1er nombre = cases vides, le 2e = cases pleines, le 3e = cases vides, etc. Exemple L1 : 3 + 2 + 3 = 8 cases (3 vides, 2 pleines, 3 vides). Vérifiez que chaque ligne fait bien 8 : c'est un bon moyen de repérer une erreur.</p>`,
+6:`<p>Chaque groupe de 5 chiffres est un nombre écrit en binaire. De gauche à droite, les cases valent <b>16, 8, 4, 2, 1</b>. On additionne les valeurs là où il y a un 1.</p><span class="code">16  8  4  2  1
+ 0  0  1  1  0   donne 4 + 2 = 6, la lettre F</span><p>Table des lettres : A=1 B=2 C=3 D=4 E=5 F=6 G=7 H=8 I=9 J=10 K=11 L=12 M=13 N=14 O=15 P=16 Q=17 R=18 S=19 T=20 U=21 V=22 W=23 X=24 Y=25 Z=26.</p><p>Premier groupe du jour : 10011 donne 16 + 2 + 1 = 19, la lettre S. Les quatre autres se font de la même façon.</p>`,
+7:`<p>Raisonnement, étape par étape (à garder pour la fin) :</p><ol><li>738 : aucun chiffre juste, on barre 7, 3 et 8.</li><li>780 : il reste le 0, qui est dans le code. Il est en 3e position dans l'essai, mais « mal placé », donc le 0 n'est pas en 3e position.</li><li>206 : deux chiffres justes, tous mal placés. Le 0 en est un, et il n'est pas en 2e position non plus. Donc le 0 est en 1re position.</li><li>682 : un seul juste et bien placé. Le 8 est barré, le 6 ne peut pas être en 1re position (le 0 y est), donc le 2 est en 3e position. Le code est 0 _ 2.</li><li>206 avait deux justes (0 et 2), donc le 6 est faux. 614 en a un juste mal placé : ce n'est ni le 6, ni le 1 (en 2e position il serait bien placé), donc c'est le 4, en 2e position.</li></ol>`,
+8:`<p>Imagine que le trésor est derrière la porte B. Deux cas :</p><ul><li>Tu interroges le garde sincère. Il dit la vérité sur ce que le menteur répondrait. Le menteur montrerait la mauvaise porte (A), donc il te dit « A ».</li><li>Tu interroges le menteur. Il ment sur ce que le sincère répondrait. Le sincère montrerait la bonne porte (B), donc le menteur te dit « A ».</li></ul><p>Dans les deux cas, on te montre la mauvaise porte. Tu choisis donc l'autre. Dans le test du jour, le garde montre A : la bonne porte est B.</p>`,
+10:`<p>Un point = signal court, un trait = signal long. Les lettres sont séparées par un petit espace, les mots par un grand espace. Voici l'alphabet :</p><span class="code">A .-    B -...  C -.-.  D -..   E .
+F ..-.  G --.   H ....  I ..    J .---
+K -.-   L .-..  M --    N -.    O ---
+P .--.  Q --.-  R .-.   S ...   T -
+U ..-   V ...-  W .--   X -..-  Y -.--
+Z --..</span><p>Pour jouer : un joueur tape ou allume la lampe (court / long), l'autre note et décode.</p>`,
+14:`<p>Chaque coordonnée se lit en deux temps : la lettre donne la ligne, le chiffre donne la colonne. Exemple : B2 = ligne B, colonne 2. Lisez les 6 coordonnées dans l'ordre, et notez chaque lettre trouvée au fur et à mesure.</p>`,
+15:`<p>C'est le code le plus long du calendrier. Voici la méthode, avec une table de valeurs :</p><span class="code">A=0  B=1  C=2  D=3  E=4  F=5  G=6  H=7  I=8
+J=9  K=10 L=11 M=12 N=13 O=14 P=15 Q=16 R=17
+S=18 T=19 U=20 V=21 W=22 X=23 Y=24 Z=25</span><ol><li>Écrivez le message codé en une ligne, une lettre par case (papier quadrillé).</li><li>Écrivez la clé SKIN sous les lettres en la répétant : S K I N S K I N... On saute les espaces, mais la clé continue d'un mot à l'autre.</li><li>Pour chaque lettre : valeur de la lettre codée moins valeur de la lettre de la clé. Si le résultat est négatif, on ajoute 26. Puis on retrouve la lettre avec la table.</li></ol><p>Exemple, début du message URMEURM :<br>U (20) − S (18) = 2, donc C<br>R (17) − K (10) = 7, donc H<br>M (12) − I (8) = 4, donc E<br>E (4) − N (13) = −9, plus 26 = 17, donc R<br>Cela donne CHER... Les autres lettres se font pareil.</p>`,
+21:`<p>Le test avec trois gobelets : l'un cache une pièce, l'autre choisit un gobelet. Celui qui cache soulève ensuite un gobelet vide parmi les deux non choisis, et le joueur décide de garder ou de changer. Faites 10 à 20 parties avec « je garde », puis autant avec « je change », et notez les victoires.</p><p>Résultat attendu : « changer » gagne environ 2 fois sur 3. Explication : au départ, le gobelet choisi a 1 chance sur 3. Ouvrir un gobelet vide ne change pas ça. Les 2 chances sur 3 restantes se retrouvent donc toutes sur l'autre gobelet fermé.</p>`,
+23:`<p>Le message fait 23 lettres. Dessinez 23 petites cases numérotées, et reliez-les en zigzag sur 3 lignes : la ligne du haut reçoit les cases 1, 5, 9, 13, 17, 21. La ligne du milieu reçoit 2, 4, 6, 8... (les pairs). La ligne du bas reçoit 3, 7, 11, 15, 19, 23.</p><p>Remplissez ensuite : LSNTDA dans la ligne du haut, EOSIAATNDMI dans celle du milieu, BFLEEN dans celle du bas. Puis lisez les cases dans l'ordre 1, 2, 3, 4...</p><p>Début du résultat : case 1 = L, case 2 = E, case 3 = B, case 4 = O, case 5 = S... soit LEBOSS...</p>`
+};
+Object.keys(G).forEach(k=>{D[k-1].guide=G[k]});
+D[14].h1="Exemple : message CAT, clé BA. On écrit la clé sous le message : C A T avec B A B dessous. Chaque lettre avance du nombre de la lettre du dessous (A=0, B=1, C=2...). C avance de 1 : D. A avance de 0 : A. T avance de 1 : U. Le code est DAU. Ici, il faut faire l'inverse : reculer.";
+D[14].h2="Le mot-clé SKIN, écrit sous le message et répété, donne les valeurs 18, 10, 8, 13. Premier calcul : U est la lettre 20, on recule de 18, ça donne 2, c'est la lettre C. Le guide pour parents détaille la suite.";
+
 const KEY='avent-glitch-2026';
 let done={};
 try{done=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){done={}}
@@ -471,6 +501,7 @@ function openDay(n){
    '<details class="ans" data-h><summary>Voir la réponse</summary><div><b>'+d.a+'</b></div></details>'+
    '<div class="fact"><b>Le savais-tu ?</b> '+d.fact+'</div>'+
    '<details><summary>Défi bonus</summary><div>'+d.bonus+'</div></details>'+
+   (d.guide?'<details class="guide"><summary>Guide pour les parents</summary><div>'+d.guide+'</div></details>':'')+
    (d.parent?'<p class="parent">Parent : '+d.parent+'</p>':'')+
    (done[n]
      ?'<p class="win">Mission réussie ✔ +'+(typeof done[n]==='number'?done[n]:d.lv*10)+' pièces</p>'+(n===24?'<div class="victory"><img src="img/victoire.jpg" alt="" onerror="this.remove()"><h3>Le Glitch est vaincu !</h3><p>Noël est sauvé. Allez chercher le cadeau !</p></div>':'')
