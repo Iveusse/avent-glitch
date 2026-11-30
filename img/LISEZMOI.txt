@@ -1,3 +1,0 @@
-Mets ici les images Gemini avec EXACTEMENT ces noms (png) :
-hero.png (banniere 1600x500), glitch.png (carre), door.png (carre), fond.png (motif repetable), victoire.png (16:9).
-Si une image manque, le site fonctionne quand meme.

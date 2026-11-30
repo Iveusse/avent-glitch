@@ -15,7 +15,7 @@
   color-scheme:dark;
 }
 *{box-sizing:border-box}
-html,body{margin:0;background-color:var(--bg);background-image:linear-gradient(rgba(14,21,48,.82),rgba(14,21,48,.82)),url(img/fond.png);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5}
+html,body{margin:0;background-color:var(--bg);background-image:linear-gradient(rgba(14,21,48,.82),rgba(14,21,48,.82)),url(img/fond.jpg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5}
 body{padding:0 16px 48px}
 .wrap{max-width:760px;margin:0 auto}
 header{padding:28px 0 12px}
@@ -93,7 +93,7 @@ details.ans{border:2px dashed var(--coral)}
 .stat{background:var(--panel);border:2px solid var(--panel2);border-radius:12px;padding:6px 14px;display:flex;flex-direction:column}
 .stat small{color:var(--muted);font-weight:800;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
 .stat b{font-family:var(--display);font-weight:400;font-size:19px;color:var(--gold)}
-.door{--cc:var(--ice);transition:transform .28s,border-color .2s;background-image:linear-gradient(rgba(23,33,74,.55),rgba(23,33,74,.55)),url(img/door.png);background-size:cover;background-position:center}
+.door{--cc:var(--ice);transition:transform .28s,border-color .2s;background-image:linear-gradient(rgba(23,33,74,.55),rgba(23,33,74,.55)),url(img/door.jpg);background-size:100% 100%;background-position:center}
 .door.open{border-color:var(--cc);box-shadow:0 4px 0 var(--cc)}
 .door.open:hover{transform:translateY(-4px) rotate(-2deg)}
 .door .ic{font-size:clamp(20px,5vw,28px);line-height:1}
@@ -122,7 +122,7 @@ details.ans{border:2px dashed var(--coral)}
 <body>
 <div class="wrap">
 <header>
-  <img class="heroimg" src="img/hero.png" alt="" onerror="this.remove()">
+  <img class="heroimg" src="img/hero.jpg" alt="" onerror="this.remove()">
   <h1 class="glitch">Calendrier de l'Avent <span>du Glitch</span></h1>
   <p class="lead">Un Glitch géant a volé Noël. Chaque jour, une porte s'ouvre avec une énigme à résoudre à deux. Réussissez-les toutes pour récupérer les cadeaux le 24.</p>
   <div class="stats">
@@ -465,7 +465,7 @@ function openDay(n){
   card.innerHTML=
    '<div class="top"><div><p class="day">JOUR '+n+' · '+dateLabel(n)+'</p><h2 id="ttl">'+d.t+'</h2></div><button class="x" id="cl" aria-label="Fermer">✕</button></div>'+
    '<div class="tags"><span class="tag">'+d.c+'</span><span class="tag lv">Niveau '+'★'.repeat(d.lv)+'☆'.repeat(5-d.lv)+'</span></div>'+
-   '<div class="story-row"><img class="av" src="img/glitch.png" alt="" onerror="this.remove()"><p class="story">'+d.story+'</p></div><div class="q">'+d.q+'</div>'+
+   '<div class="story-row"><img class="av" src="img/glitch.jpg" alt="" onerror="this.remove()"><p class="story">'+d.story+'</p></div><div class="q">'+d.q+'</div>'+
    '<details data-h><summary>Indice 1 : un exemple</summary><div>'+d.h1+'</div></details>'+
    '<details data-h><summary>Indice 2</summary><div>'+d.h2+'</div></details>'+
    '<details class="ans" data-h><summary>Voir la réponse</summary><div><b>'+d.a+'</b></div></details>'+
@@ -473,7 +473,7 @@ function openDay(n){
    '<details><summary>Défi bonus</summary><div>'+d.bonus+'</div></details>'+
    (d.parent?'<p class="parent">Parent : '+d.parent+'</p>':'')+
    (done[n]
-     ?'<p class="win">Mission réussie ✔ +'+(typeof done[n]==='number'?done[n]:d.lv*10)+' pièces</p>'+(n===24?'<div class="victory"><img src="img/victoire.png" alt="" onerror="this.remove()"><h3>Le Glitch est vaincu !</h3><p>Noël est sauvé. Allez chercher le cadeau !</p></div>':'')
+     ?'<p class="win">Mission réussie ✔ +'+(typeof done[n]==='number'?done[n]:d.lv*10)+' pièces</p>'+(n===24?'<div class="victory"><img src="img/victoire.jpg" alt="" onerror="this.remove()"><h3>Le Glitch est vaincu !</h3><p>Noël est sauvé. Allez chercher le cadeau !</p></div>':'')
      :'<form class="val" id="vf"><label for="vi">'+d.ask+'</label><div class="row"><input id="vi" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn ok" type="submit">Valider</button></div><p class="fb" id="fb" role="status"></p></form>')+
    (parentMode&&!done[n]?'<div class="actions"><button class="btn" id="pv" type="button">Valider sans réponse (parent)</button></div>':'');
   document.getElementById('cl').onclick=close;
