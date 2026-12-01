@@ -149,6 +149,7 @@ details.ans{border:2px dashed var(--coral)}
       <li>Matériel : jour 3 papier quadrillé, jour 5 œuf, sel et verres, jour 12 bouteille, huile, colorant alimentaire et comprimé effervescent, jour 21 trois gobelets et une pièce, jour 24 petit cadenas à 4 chiffres (facultatif).</li>
       <li>Idée récompense : jours 15 et 24, la réponse désigne un endroit où vous pouvez cacher une petite surprise.</li>
     </ul>
+    <p><button class="btn" id="rst" type="button">Recommencer à zéro sur cet appareil</button></p>
   </details>
 </main>
 </div>
@@ -434,9 +435,13 @@ Object.keys(G).forEach(k=>{D[k-1].guide=G[k]});
 D[14].h1="Exemple : message CAT, clé BA. On écrit la clé sous le message : C A T avec B A B dessous. Chaque lettre avance du nombre de la lettre du dessous (A=0, B=1, C=2...). C avance de 1 : D. A avance de 0 : A. T avance de 1 : U. Le code est DAU. Ici, il faut faire l'inverse : reculer.";
 D[14].h2="Le mot-clé SKIN, écrit sous le message et répété, donne les valeurs 18, 10, 8, 13. Premier calcul : U est la lettre 20, on recule de 18, ça donne 2, c'est la lettre C. Le guide pour parents détaille la suite.";
 
-const KEY='avent-glitch-2026';
+const KEY='avent-glitch-2026:'+location.pathname;
 let done={};
-try{done=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){done={}}
+try{
+  let raw=localStorage.getItem(KEY);
+  if(raw===null&&!/\/pote\/?/.test(location.pathname))raw=localStorage.getItem('avent-glitch-2026'); /* reprise de l'ancienne sauvegarde */
+  done=JSON.parse(raw||'{}');
+}catch(e){done={}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}}
 let parentMode=false,hinted=false,mute=false;
 const CAT={Cryptographie:['#ff5c7a','🔐'],Maths:['#8be9ff','➗'],Informatique:['#b69cff','💾'],Binaire:['#b69cff','💾'],Langue:['#ffd166','🔤'],Science:['#6ee7a8','🧪'],Logique:['#ff9f5c','🧠'],'Géographie':['#5cc8ff','🌍'],Programmation:['#b69cff','🤖'],'Probabilités':['#ff9f5c','🎲'],'Géométrie':['#8be9ff','📐'],'Coordonnées':['#5cc8ff','🧭'],'Mission finale':['#ffd166','👑'],def:['#8be9ff','⭐']};
@@ -527,6 +532,7 @@ ov.addEventListener('click',e=>{if(e.target===ov)close()});
 document.getElementById('pbtn').onclick=function(){
   parentMode=!parentMode;this.classList.toggle('on',parentMode);this.setAttribute('aria-pressed',parentMode);renderGrid();
 };
+document.getElementById('rst').onclick=function(){if(this.dataset.s!=='1'){this.dataset.s='1';this.textContent='Cliquer encore pour confirmer';return}done={};save();this.dataset.s='';this.textContent='Recommencer à zéro sur cet appareil';renderGrid()};
 renderGrid();
 </script>
 </body>

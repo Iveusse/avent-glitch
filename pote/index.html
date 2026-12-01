@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendrier de l'Avent du Glitch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@400;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Direction : console de jeu nocturne, bleu nuit + corail + cyan glace + or. Grille de portes en haut, fiche d'énigme en panneau plein écran. */
+  --bg:#0e1530; --panel:#17214a; --panel2:#1f2c5e; --ink:#f2f4ff; --muted:#aab3da;
+  --coral:#ff5c7a; --ice:#8be9ff; --gold:#ffd166; --good:#6ee7a8;
+  --display:'Bungee',system-ui,sans-serif; --body:'Nunito',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background-color:var(--bg);background-image:linear-gradient(rgba(14,21,48,.82),rgba(14,21,48,.82)),url(../img/fond.jpg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5}
+body{padding:0 16px 48px}
+.wrap{max-width:760px;margin:0 auto}
+header{padding:28px 0 12px}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(28px,7vw,44px);line-height:1.05;margin:0 0 8px;text-wrap:balance;color:var(--ice)}
+h1 span{color:var(--coral)}
+.lead{color:var(--muted);margin:0 0 16px;max-width:60ch}
+.bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:12px 0 20px}
+.xp{flex:1;min-width:180px}
+.xp .track{height:12px;border-radius:99px;background:var(--panel);overflow:hidden}
+.xp .fill{height:100%;width:0;background:linear-gradient(90deg,var(--coral),var(--gold));transition:width .4s}
+.xp small{color:var(--muted);font-weight:700}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--panel2);color:var(--ink);border:2px solid var(--ice);border-radius:12px;padding:8px 14px;font-weight:800}
+.btn:hover{background:var(--ice);color:var(--bg)}
+.btn.on{background:var(--gold);border-color:var(--gold);color:var(--bg)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(min-width:560px){.grid{grid-template-columns:repeat(6,1fr)}}
+.door{aspect-ratio:1/1;border-radius:14px;border:3px solid var(--panel2);background:var(--panel);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px;position:relative}
+.door b{font-family:var(--display);font-weight:400;font-size:clamp(22px,6vw,32px)}
+.door small{font-size:11px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.door.open{border-color:var(--ice);background:var(--panel2)}
+.door.open:hover{transform:translateY(-2px);border-color:var(--gold)}
+.door.locked{opacity:.55;cursor:not-allowed}
+.door.done{border-color:var(--good)}
+.door.done::after{content:"✔";position:absolute;top:4px;right:8px;color:var(--good);font-weight:800}
+.door.today{box-shadow:0 0 0 3px var(--coral)}
+.note{margin-top:28px;background:var(--panel);border-radius:14px;padding:4px 16px}
+.note summary{cursor:pointer;font-weight:800;padding:12px 0}
+.note ul{margin:0 0 12px;padding-left:20px;color:var(--muted)}
+/* panneau */
+.ov{position:fixed;inset:0;background:rgba(6,9,22,.86);display:none;overflow-y:auto;z-index:10;padding:16px}
+.ov.show{display:block}
+.card{max-width:680px;margin:0 auto;background:var(--panel);border-radius:18px;padding:20px 18px 24px;border:3px solid var(--ice)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.day{font-family:var(--display);font-size:15px;color:var(--coral);margin:0}
+.card h2{font-family:var(--display);font-weight:400;font-size:clamp(22px,5.5vw,30px);line-height:1.1;margin:4px 0 10px;text-wrap:balance}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tag{font-size:12px;font-weight:800;border-radius:99px;padding:3px 10px;background:var(--panel2);color:var(--ice);text-transform:uppercase;letter-spacing:.04em}
+.tag.lv{color:var(--gold)}
+.story{color:var(--muted);font-style:italic;margin:0 0 14px}
+.q{background:var(--bg);border-radius:12px;padding:14px;margin-bottom:14px;border-left:5px solid var(--coral)}
+.q p{margin:0 0 8px}.q p:last-child{margin:0}
+.code{font-family:var(--mono);font-weight:700;font-size:clamp(14px,4.2vw,19px);letter-spacing:.06em;color:var(--gold);word-break:break-word;background:var(--panel);padding:10px;border-radius:8px;margin:8px 0;display:block;white-space:pre-wrap}
+table{border-collapse:collapse;margin:8px 0;font-family:var(--mono);font-size:15px}
+td,th{border:1px solid var(--panel2);padding:4px 9px;text-align:center}
+th{color:var(--ice)}
+.px{display:grid;grid-template-columns:repeat(8,30px);gap:2px;margin:8px 0}
+.px button{width:30px;height:30px;border:1px solid var(--panel2);background:var(--panel);border-radius:4px;padding:0}
+.px button.on{background:var(--gold)}
+details{background:var(--panel2);border-radius:12px;margin:8px 0;padding:0 14px}
+details summary{padding:11px 0;font-weight:800;cursor:pointer;color:var(--ice)}
+details[open] summary{color:var(--gold)}
+details div{padding:0 0 12px}
+details.ans{border:2px dashed var(--coral)}
+.fact{margin:14px 0 4px;padding:12px;border-radius:12px;background:var(--bg);color:var(--muted);font-size:15px}
+.fact b{color:var(--ice)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn.ok{border-color:var(--good)}
+.btn.ok:hover{background:var(--good)}
+.x{background:none;border:2px solid var(--muted);color:var(--ink);border-radius:10px;width:42px;height:42px;font-size:20px;flex:none}
+.val{margin-top:16px;background:var(--bg);border-radius:12px;padding:14px;border:2px solid var(--good)}
+.val label{display:block;font-weight:800;margin-bottom:8px}
+.val .row{display:flex;gap:10px}
+.val input{flex:1;min-width:0;font:inherit;font-size:18px;padding:10px 12px;border-radius:10px;border:2px solid var(--panel2);background:var(--panel);color:var(--ink)}
+.fb{margin:8px 0 0;color:var(--coral);font-weight:700;min-height:1.4em}
+.win{margin:16px 0 0;padding:12px;border-radius:12px;background:var(--bg);border:2px solid var(--good);color:var(--good);font-weight:800}
+.guide{border:2px dotted var(--gold)}
+.guide summary{color:var(--gold)}
+.guide ol,.guide ul{padding-left:20px;margin:6px 0}
+.parent{font-size:14px;color:var(--gold);margin-top:12px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.heroimg{display:block;width:100%;max-height:230px;object-fit:cover;border-radius:18px;border:3px solid var(--ice);margin-bottom:14px}
+.glitch{position:relative;animation:gl 3.2s infinite steps(1)}
+@keyframes gl{0%,92%,100%{text-shadow:none;transform:none}93%{text-shadow:3px 0 var(--coral),-3px 0 var(--ice);transform:translateX(2px)}95%{text-shadow:-3px 0 var(--coral),3px 0 var(--ice);transform:translateX(-2px) skewX(-4deg)}97%{text-shadow:2px 0 var(--gold);transform:none}}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 12px;align-items:stretch}
+.stat{background:var(--panel);border:2px solid var(--panel2);border-radius:12px;padding:6px 14px;display:flex;flex-direction:column}
+.stat small{color:var(--muted);font-weight:800;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.stat b{font-family:var(--display);font-weight:400;font-size:19px;color:var(--gold)}
+.door{--cc:var(--ice);transition:transform .28s,border-color .2s;background-image:linear-gradient(rgba(23,33,74,.55),rgba(23,33,74,.55)),url(../img/door.jpg);background-size:100% 100%;background-position:center}
+.door.open{border-color:var(--cc);box-shadow:0 4px 0 var(--cc)}
+.door.open:hover{transform:translateY(-4px) rotate(-2deg)}
+.door .ic{font-size:clamp(20px,5vw,28px);line-height:1}
+.door.flip{transform:rotateY(90deg) scale(1.1)}
+.door.locked .ic{filter:grayscale(1)}
+.door.today{animation:pulse 1.6s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(255,92,122,.35)}}
+.story-row{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.story-row .story{margin:0}
+.av{width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid var(--coral);flex:none}
+.card{animation:pop .3s}
+@keyframes pop{from{transform:scale(.9) rotate(-1deg);opacity:0}}
+.shake{animation:shk .4s}
+@keyframes shk{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.victory{margin-top:14px;text-align:center;background:var(--bg);border:3px solid var(--gold);border-radius:14px;padding:14px}
+.victory img{max-width:100%;border-radius:12px;margin-bottom:8px}
+.victory h3{font-family:var(--display);font-weight:400;color:var(--gold);margin:0 0 6px}
+#conf{position:fixed;inset:0;pointer-events:none;z-index:30}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+#snow i{position:absolute;top:-10px;border-radius:50%;background:#fff;opacity:.6;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh) translateX(30px)}}
+.wrap{position:relative;z-index:1}
+@media(prefers-reduced-motion:reduce){#snow,.glitch,.door.today{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <img class="heroimg" src="../img/hero.jpg" alt="" onerror="this.remove()">
+  <h1 class="glitch">Calendrier de l'Avent <span>du Glitch</span></h1>
+  <p class="lead">Un Glitch géant a volé Noël. Chaque jour, une porte s'ouvre avec une énigme à résoudre à deux. Réussissez-les toutes pour récupérer les cadeaux le 24.</p>
+  <div class="stats">
+    <div class="stat"><small>Rang</small><b id="rank">Noob</b></div>
+    <div class="stat"><small>Pièces</small><b id="coins">0</b></div>
+    <button class="btn" id="snd" aria-pressed="true">Son : oui</button>
+  </div>
+  <div class="bar">
+    <div class="xp"><div class="track"><div class="fill" id="fill"></div></div><small id="xptxt">0 / 24 missions réussies</small></div>
+    <button class="btn" id="pbtn" aria-pressed="false">Mode parent : tout ouvrir</button>
+  </div>
+</header>
+<main>
+  <div class="grid" id="grid"></div>
+  <details class="note">
+    <summary>Pour les parents : matériel et astuces</summary>
+    <ul>
+      <li>Les portes s'ouvrent à la date du jour. Le bouton « Mode parent » ouvre tout pour préparer.</li>
+      <li>Les jours avec un code (1, 6, 7, 8, 10, 14, 15, 21, 23) ont un « Guide pour les parents » en bas de la fiche, avec la méthode pas à pas.</li>
+      <li>Chaque énigme a deux indices et une réponse cachés. Laissez-les d'abord chercher sans.</li>
+      <li>Matériel : jour 3 papier quadrillé, jour 5 œuf, sel et verres, jour 12 bouteille, huile, colorant alimentaire et comprimé effervescent, jour 21 trois gobelets et une pièce, jour 24 petit cadenas à 4 chiffres (facultatif).</li>
+      <li>Idée récompense : jours 15 et 24, la réponse désigne un endroit où vous pouvez cacher une petite surprise.</li>
+    </ul>
+    <p><button class="btn" id="rst" type="button">Recommencer à zéro sur cet appareil</button></p>
+  </details>
+</main>
+</div>
+
+<canvas id="conf"></canvas><div id="snow" aria-hidden="true"></div>
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="ttl">
+  <div class="card" id="card"></div>
+</div>
+
+<script>
+const D=[
+{t:"Le Glitch frappe",c:"Cryptographie",lv:3,
+ story:"Premier message intercepté. Mais le Glitch a lu les manuels : le code César, il connaît. Il a changé de méthode.",
+ q:`<p>Déchiffre le message :</p><span class="code">OV TORGXS Z ELOV MLVO</span>`,
+ h1:"Ce n'est pas un décalage. Regarde où se trouvent A et Z dans le message.",
+ h2:"Le Glitch lit l'alphabet à l'envers : A devient Z, B devient Y, C devient X, et ainsi de suite.",
+ a:"LE GLITCH A VOLE NOEL",
+ fact:"Ce chiffre s'appelle l'Atbash. Il a été utilisé en hébreu il y a environ 2 500 ans.",
+ bonus:"Chiffre ton prénom en Atbash, puis fais déchiffrer à ton frère. Qui est le plus rapide ?"},
+{t:"La suite du niveau secret",c:"Maths",lv:3,
+ story:"Le Glitch a verrouillé la porte avec une suite de nombres. Il faut trouver le suivant pour passer.",
+ q:`<span class="code">2 · 6 · 12 · 20 · 30 · ?</span><p>Trouve le nombre suivant et la règle qui fabrique la suite.</p>`,
+ h1:"Regarde l'écart entre deux nombres qui se suivent : 4, 6, 8, 10...",
+ h2:"Chaque nombre est un produit de deux nombres qui se suivent : 1×2, 2×3, 3×4...",
+ a:"42, car 6×7. La règle : le n-ième nombre vaut n × (n+1).",
+ fact:"Dessine 6×7 petits carrés : tu obtiens un rectangle presque carré. On appelle ces nombres des nombres « oblongs ».",
+ bonus:"Quel est le 10e nombre de la suite ? Et le 100e ? (Réponses : 110 et 10 100)"},
+{t:"Pixel art en code",c:"Informatique",lv:3,
+ story:"Une image est cachée dans ces nombres. C'est comme ça qu'on compresse les images sur ordinateur.",
+ q:`<p>Grille de 8×8. Chaque ligne donne des longueurs qui alternent : d'abord des cases <b>vides</b>, puis des cases <b>pleines</b>, puis vides, etc. Clique sur la grille pour colorier.</p>
+ <table><tr><th>L1</th><td>3 · 2 · 3</td></tr><tr><th>L2</th><td>2 · 4 · 2</td></tr><tr><th>L3</th><td>1 · 6 · 1</td></tr><tr><th>L4</th><td>2 · 4 · 2</td></tr><tr><th>L5</th><td>1 · 6 · 1</td></tr><tr><th>L6</th><td>0 · 8</td></tr><tr><th>L7</th><td>3 · 2 · 3</td></tr><tr><th>L8</th><td>3 · 2 · 3</td></tr></table>
+ <div class="px" id="px"></div><p>Qu'est-ce qui apparaît ?</p>`,
+ h1:"Ligne 1 : 3 cases vides, 2 pleines, 3 vides. Tu as déjà 8 cases.",
+ h2:"Une ligne qui commence par 0 est entièrement pleine dès la première case.",
+ a:"Un sapin de Noël.",
+ fact:"Les jeux comme Roblox et Fortnite stockent des milliers d'images. Ils les compressent avec des astuces de ce genre.",
+ bonus:"La ligne 3 en binaire : pleine = 1, vide = 0. Écris-la, puis convertis en nombre normal. (01111110 = 126)"},
+{t:"Les mots mélangés",c:"Langue",lv:2,
+ story:"Le Glitch a mélangé les lettres de cinq objets que tu connais très bien sur l'île.",
+ q:`<span class="code">OCHEPI
+CLIBEUOR
+CHAPURATE
+PETEMTE
+FORFEC</span><p>Remets les lettres dans l'ordre. Indice de thème : tout ça se trouve dans Fortnite.</p>`,
+ h1:"Le premier sert à casser des arbres et des rochers.",
+ h2:"Le troisième te fait descendre de l'avion. Le quatrième rétrécit la zone de jeu. Le cinquième contient du loot.",
+ a:"PIOCHE · BOUCLIER · PARACHUTE · TEMPETE · COFFRE",
+ fact:"Un anagramme garde exactement les mêmes lettres. Exemple : NOËL est un anagramme de LÉON.",
+ bonus:"Trouve un anagramme de ton prénom, même s'il ne veut rien dire."},
+{t:"L'œuf qui flotte",c:"Science",lv:2,
+ story:"Mission laboratoire. Le Glitch a mis l'œuf du Père Noël au fond d'un lac. Il doit remonter, mais sans le toucher.",
+ q:`<p>Matériel : un œuf cru, un grand verre d'eau, du sel (beaucoup), une cuillère.</p><p>Pose l'œuf dans l'eau : il coule. <b>Comment le faire flotter sans le toucher ni le sortir ?</b> Fais une prédiction avant d'essayer.</p>`,
+ h1:"Il faut changer quelque chose dans l'eau, pas dans l'œuf.",
+ h2:"Ajoute du sel cuillère par cuillère en remuant. Combien en faut-il ?",
+ a:"En ajoutant beaucoup de sel : l'eau salée est plus dense que l'eau douce, donc elle pousse l'œuf plus fort vers le haut. Au bout de 6 à 8 cuillères, il flotte.",
+ fact:"C'est pour ça qu'on flotte beaucoup plus facilement dans la mer Morte, qui est ultra salée.",
+ bonus:"Remplis un autre verre à moitié d'eau très salée, puis verse doucement de l'eau douce par-dessus avec le dos d'une cuillère. L'œuf peut flotter au milieu, entre les deux couches."},
+{t:"Le langage des machines",c:"Binaire",lv:3,
+ story:"Les ordinateurs ne parlent qu'avec des 0 et des 1. Le Glitch aussi.",
+ q:`<span class="code">10011  00001  10000  01001  01110</span><p>Chaque groupe de 5 chiffres est une lettre (A = 1, B = 2, C = 3...). Quel est le mot ?</p>`,
+ h1:"Un groupe de 5 chiffres vaut 16, 8, 4, 2, 1 de gauche à droite. Additionne les positions où il y a un 1.",
+ h2:"Premier groupe : 16 + 2 + 1 = 19. Quelle est la 19e lettre de l'alphabet ?",
+ a:"SAPIN (19, 1, 16, 9, 14)",
+ fact:"Roblox et Fortnite sont des milliards de 0 et de 1. Une lettre sur ordinateur se code en réalité avec 8 chiffres.",
+ bonus:"Écris ton prénom en binaire avec ce système. Qui a le prénom le plus long à coder ?"},
+{t:"Le coffre à 3 chiffres",c:"Logique",lv:4,
+ story:"Un coffre dans l'Obby. Il faut trouver le code avec des essais déjà faits, comme au Mastermind. Tous les chiffres du code sont différents.",
+ q:`<table><tr><td>682</td><td>un chiffre juste et bien placé</td></tr><tr><td>614</td><td>un chiffre juste mais mal placé</td></tr><tr><td>206</td><td>deux chiffres justes mais mal placés</td></tr><tr><td>738</td><td>aucun chiffre juste</td></tr><tr><td>780</td><td>un chiffre juste mais mal placé</td></tr></table><p>Quel est le code ?</p>`,
+ h1:"Commence par 738 : trois chiffres que tu peux barrer pour de bon.",
+ h2:"Dans 780, il reste le 0 qui est juste. Il est dans le code mais pas en 2e position.",
+ a:"042",
+ fact:"Les enquêteurs et les programmeurs raisonnent comme ça : on élimine tout ce qui est impossible, ce qui reste est la solution.",
+ bonus:"Invente ton propre code à 3 chiffres avec 4 indices, et donne-le à ton frère."},
+{t:"Les deux gardes de l'Obby",c:"Logique",lv:5,
+ story:"Deux portes. Une mène au trésor, l'autre à la lave. Deux gardes : l'un dit toujours la vérité, l'autre ment toujours. Tu ne sais pas lequel est lequel.",
+ q:`<p>Tu as le droit de poser <b>une seule question</b> à <b>un seul</b> garde. Quelle question te garantit de trouver la bonne porte ?</p>`,
+ h1:"Ta question doit parler de ce que l'autre garde dirait.",
+ h2:"Si tu interroges le menteur, il ment sur ce que le sincère dirait. Si tu interroges le sincère, il dit vrai sur ce que le menteur dirait. Dans les deux cas, la réponse est fausse.",
+ a:"Demande à n'importe lequel : « Si je demandais à l'autre garde quelle porte mène au trésor, que dirait-il ? » Peu importe qui répond, il t'indique la mauvaise porte. Tu prends l'autre.",
+ fact:"Ce casse-tête est un grand classique de logique. Un mensonge sur un mensonge devient une vérité, comme deux négations en français.",
+ bonus:"Même question avec 3 portes et 3 gardes ? Cherche, c'est plus tordu."},
+{t:"Tour du monde en 6 villes",c:"Géographie",lv:3,
+ story:"Le Glitch a caché un mot dans six villes du monde. Trouve les villes, le mot est dans leurs initiales.",
+ q:`<ol><li>Capitale de l'Italie, avec le Colisée.</li><li>Capitale de la Norvège.</li><li>Capitale de l'Allemagne, qui a eu un mur célèbre.</li><li>Capitale du Portugal, qui finit par « bonne ».</li><li>Capitale du Canada, pas Toronto.</li><li>Ville de Chine connue pour son armée de soldats en terre cuite.</li></ol><p>Quel mot forment les premières lettres ?</p>`,
+ h1:"Les trois premières sont des capitales européennes. Les initiales sont R, O, B...",
+ h2:"La dernière s'écrit X-I-apostrophe-A-N. C'est la plus dure.",
+ a:"Rome, Oslo, Berlin, Lisbonne, Ottawa, Xi'an. Le mot : ROBLOX.",
+ fact:"Les soldats de Xi'an ont été enterrés avec le premier empereur de Chine. Il y en a plusieurs milliers, tous différents.",
+ bonus:"Fais le même jeu avec FORTNITE : une ville ou un pays par lettre."},
+{t:"Message dans le noir",c:"Cryptographie",lv:3,
+ story:"Coupure de courant dans le QG. Le Glitch communique en clignotant. Heureusement, le Morse existe.",
+ q:`<span class="code">...- ..  -.-. -  ---  .-.  -.--   .-. --- -.-- .- .-.. .</span><p>Les lettres sont séparées par un espace, les mots par un grand espace. Décode (tableau du Morse à trouver ou à fabriquer).</p>`,
+ h1:"Le premier mot a 7 lettres. Il commence par V (...-).",
+ h2:"Le deuxième mot commence par R (.-.). Tu as déjà vu ces deux mots ensemble dans un jeu.",
+ a:"VICTORY ROYALE",
+ fact:"Le Morse date de 1837. Aujourd'hui encore, SOS (... --- ...) se reconnaît partout.",
+ bonus:"Éteignez la lumière et envoyez-vous des messages en Morse avec une lampe torche."},
+{t:"La tempête rétrécit",c:"Maths",lv:4,
+ story:"La zone de jeu est un cercle de 1 600 m de diamètre. À chaque phase, la tempête divise le diamètre par 2.",
+ q:`<p>Combien de phases faut-il pour que le diamètre devienne <b>inférieur à 100 m</b> ?</p><p>Et de combien est divisée la <b>surface</b> de la zone après ces phases ?</p>`,
+ h1:"1600, 800, 400... écris-les et compte.",
+ h2:"L'aire d'un cercle dépend du diamètre au carré. Si le diamètre est divisé par 2, l'aire est divisée par combien ?",
+ a:"5 phases (1600 → 800 → 400 → 200 → 100 → 50). L'aire est divisée par 4 à chaque phase, donc par 4×4×4×4×4 = 1 024.",
+ fact:"Doubler une longueur multiplie l'aire par 4 et le volume par 8. C'est pour ça qu'un géant de 3 m ne ressemblerait pas du tout à un humain agrandi.",
+ bonus:"Si le diamètre de départ était 10 000 m, combien de phases ? (Réponse : 7)"},
+{t:"La lampe à lave",c:"Science",lv:2,
+ story:"Mission labo. Le QG du Glitch s'éclaire avec une lampe à lave. Fabrique la tienne.",
+ q:`<p>Matériel : une bouteille transparente, de l'huile, de l'eau, du colorant alimentaire, un comprimé effervescent.</p><p>Remplis la bouteille au 3/4 d'huile, complète avec de l'eau teintée, puis ajoute des morceaux de comprimé. Avant d'essayer, prédis : <b>l'huile et l'eau vont-elles se mélanger ? Pourquoi ça bouge ?</b></p>`,
+ h1:"Regarde ce qui est en haut et ce qui est en bas avant d'ajouter le comprimé.",
+ h2:"Le comprimé produit du gaz. Que fait une bulle de gaz dans un liquide ?",
+ a:"L'huile est moins dense que l'eau, elle reste au-dessus et ne se mélange pas. Le comprimé fabrique des bulles de gaz carbonique qui montent en emportant des gouttes d'eau colorée, puis retombent quand le gaz s'échappe.",
+ fact:"Dans les vraies lampes à lave, c'est la chaleur d'une ampoule qui fait monter et descendre la cire.",
+ bonus:"Posez la bouteille sur une lampe de poche dans le noir pour un effet boîte de nuit."},
+{t:"Les mots miroirs",c:"Langue",lv:2,
+ story:"Le Glitch parle à l'endroit et à l'envers. Il adore les mots qui se lisent pareil dans les deux sens : les palindromes.",
+ q:`<p>Trouve six palindromes grâce aux définitions :</p><ol><li>La saison la plus chaude.</li><li>Appareil qui repère les avions.</li><li>Bateau des Inuits, léger et fermé.</li><li>Le contraire de « oui ».</li><li>Pronom pour parler d'une fille.</li><li>Appel de détresse en trois lettres.</li></ol>`,
+ h1:"Trois mots ont 3 lettres, un en a 4, deux en ont 5.",
+ h2:"Les deux 5 lettres commencent par R et K.",
+ a:"ÉTÉ · RADAR · KAYAK · NON · ELLE · SOS",
+ fact:"Il existe des phrases palindromes, comme « Ésope reste ici et se repose ».",
+ bonus:"Invente ta propre phrase palindrome. Si tu y arrives, tu es plus fort que le Glitch."},
+{t:"Le plan du Glitch",c:"Coordonnées",lv:3,
+ story:"Sur la carte, chaque lieu s'écrit avec une lettre de ligne puis un numéro de colonne, comme sur la grille de l'île.",
+ q:`<table><tr><th></th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr>
+<tr><th>A</th><td>M</td><td>K</td><td>T</td><td>R</td><td>P</td><td>L</td></tr>
+<tr><th>B</th><td>E</td><td>Z</td><td>O</td><td>U</td><td>N</td><td>B</td></tr>
+<tr><th>C</th><td>S</td><td>D</td><td>Y</td><td>C</td><td>A</td><td>V</td></tr>
+<tr><th>D</th><td>H</td><td>F</td><td>I</td><td>G</td><td>R</td><td>W</td></tr>
+<tr><th>E</th><td>Q</td><td>X</td><td>J</td><td>E</td><td>O</td><td>S</td></tr>
+<tr><th>F</th><td>L</td><td>P</td><td>N</td><td>T</td><td>B</td><td>A</td></tr></table>
+<span class="code">A3  A4  B1  C1  B3  D5</span><p>Quel mot se cache dans ces coordonnées ?</p>`,
+ h1:"A3 : ligne A, colonne 3.",
+ h2:"La première lettre est un T.",
+ a:"TRESOR",
+ fact:"Les cartes, les GPS et les jeux vidéo utilisent le même principe : deux nombres suffisent pour situer n'importe quel point.",
+ bonus:"Crée une grille 6×6 et cache ton propre mot pour ton frère."},
+{t:"Le code qui change",c:"Cryptographie",lv:5,
+ story:"Le Glitch a progressé. Son nouveau code utilise un mot-clé et le décalage change à chaque lettre. Le César tout seul ne sert plus à rien.",
+ q:`<span class="code">URMEURM HFO AHJZZVKO LNFC TR XBQTG</span><p>Le mot-clé est <b>SKIN</b>. Déchiffre le message.</p>`,
+ h1:"Chaque lettre de SKIN donne un décalage : A = 0, B = 1, C = 2... donc S = 18, K = 10, I = 8, N = 13.",
+ h2:"Premier décalage 18 pour la 1re lettre, 10 pour la 2e, 8 pour la 3e, 13 pour la 4e, puis on recommence. Tu recules de ce nombre dans l'alphabet. U − 18 donne C.",
+ a:"CHERCHE UNE SURPRISE DANS LE FRIGO",
+ fact:"Ce chiffre s'appelle Vigenère. Pendant 300 ans, on l'a surnommé « le chiffre indéchiffrable ».",
+ bonus:"Chiffre une phrase avec ton propre mot-clé et fais-la lire à tes parents.",
+ parent:"Idée : cache une petite surprise dans le frigo avant le 15."},
+{t:"Le coffre à partager",c:"Maths",lv:4,
+ story:"Tu ouvres un coffre. Tu donnes la moitié des pièces à ton frère. Puis tu donnes le tiers de ce qui reste à un ami. Puis le quart de ce qui reste au lama de ravitaillement. Il te reste 9 pièces.",
+ q:`<p>Combien de pièces y avait-il au départ ?</p>`,
+ h1:"Pars de la fin et remonte à l'envers : il reste 9 après avoir donné un quart.",
+ h2:"Si tu as donné un quart, il te restait les trois quarts. 9 est les trois quarts de combien ?",
+ a:"36 pièces. 36 → 18 (moitié donnée) → 12 (tiers du reste donné) → 9 (quart du reste donné).",
+ fact:"Remonter un calcul à l'envers est une technique d'enquête, de programmation et de maths.",
+ bonus:"Même histoire avec 4 partages et il reste 5 pièces. Cherche un nombre de départ qui marche."},
+{t:"Soins et potions",c:"Maths",lv:4,
+ story:"Au marché de l'île : deux achats, deux additions, deux prix à trouver.",
+ q:`<p>3 médikits et 2 potions coûtent 19 pièces.<br>2 médikits et 3 potions coûtent 16 pièces.</p><p>Quel est le prix d'un médikit ? D'une potion ?</p>`,
+ h1:"Additionne les deux achats : tu obtiens combien d'objets, pour quel prix ?",
+ h2:"5 médikits et 5 potions coûtent 35. Donc un médikit plus une potion coûtent combien ?",
+ a:"Médikit : 5 pièces. Potion : 2 pièces. (3×5 + 2×2 = 19 et 2×5 + 3×2 = 16)",
+ fact:"On vient de résoudre un système d'équations. On les voit au collège, mais tu l'as fait avec tes yeux.",
+ bonus:"Prix de 7 médikits et 7 potions ? (Un coup d'œil suffit : 49)"},
+{t:"Le robot bugué",c:"Programmation",lv:4,
+ story:"Un robot part du point (0, 0) sur une grille, tourné vers le haut (nord). Il suit ce programme écrit par le Glitch.",
+ q:`<span class="code">RÉPÈTE 3 FOIS :
+   AVANCE 3
+   TOURNE À DROITE
+FIN
+AVANCE 1</span><p>Sur quelle case le robot termine-t-il ? (x, y) avec x vers la droite et y vers le haut.</p>`,
+ h1:"Dessine la grille sur une feuille et suis le robot pas à pas.",
+ h2:"Après 3 tours de boucle, il est tourné vers l'ouest. Il vient de faire trois côtés d'un carré.",
+ a:"En (2, 0). Trajet : (0,3) → (3,3) → (3,0) → puis un pas vers l'ouest.",
+ fact:"Cette boucle « répète » s'appelle for dans la plupart des langages. Roblox utilise le langage Luau.",
+ bonus:"Écris un programme avec une boucle qui ramène le robot exactement au départ. (4 fois : avance, tourne à droite)"},
+{t:"Devinettes en folie",c:"Langue",lv:3,
+ story:"Pause rigolote avec le Glitch : six devinettes à résoudre ensemble.",
+ q:`<ol><li>J'ai des dents mais je ne mords jamais.</li><li>Plus j'en prends, plus j'en laisse derrière moi.</li><li>Je suis plein de trous mais je retiens l'eau.</li><li>J'ai un cou mais pas de tête.</li><li>Je monte et je descends sans jamais bouger.</li><li>Plus je sèche, plus je suis mouillée.</li></ol>`,
+ h1:"Le 2 se laisse sur le sable. Le 5 se trouve dans une maison à étage.",
+ h2:"Le 6 sert à se sécher après la douche. Le 4 se trouve à table.",
+ a:"Un peigne · Les pas · Une éponge · Une bouteille · Un escalier · Une serviette",
+ fact:"Les devinettes entraînent le cerveau à voir un mot sous plusieurs sens. C'est l'humour des mots, comme dans les blagues.",
+ bonus:"Invente la 7e devinette : une devinette sur Roblox ou Fortnite."},
+{t:"Qui a volé les cookies ?",c:"Logique",lv:4,
+ story:"Quatre skins sont suspects : Ninja, Lama, Robot, Dragon. Un seul a volé les cookies du Père Noël. Un seul des quatre ment.",
+ q:`<ul><li><b>Ninja</b> : « C'est le Robot. »</li><li><b>Lama</b> : « Ce n'est pas moi. »</li><li><b>Robot</b> : « C'est le Dragon. »</li><li><b>Dragon</b> : « Le Robot ment. »</li></ul><p>Qui est le voleur ?</p>`,
+ h1:"Teste chaque suspect comme coupable et compte combien de menteurs ça donne. Il doit y en avoir exactement un.",
+ h2:"Si le voleur est le Lama, combien de personnes mentent ? Essaie avec le Robot.",
+ a:"Le Robot. Ninja dit vrai, Lama dit vrai, Robot ment (le coupable, c'est lui), Dragon dit vrai. Un seul menteur, comme annoncé.",
+ fact:"La méthode « on suppose, on teste, on élimine » s'appelle un raisonnement par cas. Les détectives et les programmeurs s'en servent tout le temps.",
+ bonus:"Change une phrase pour que le coupable devienne le Dragon."},
+{t:"Le dilemme des trois coffres",c:"Probabilités",lv:5,
+ story:"Trois coffres. Un seul contient le cadeau. Tu en choisis un. Le maître du jeu, qui connaît le contenu, ouvre un autre coffre vide parmi les deux restants. Il te propose de changer de coffre.",
+ q:`<p>Tu changes ou tu gardes ? Qu'est-ce qui te donne le plus de chances ? Discutez, puis <b>testez-le</b> : trois gobelets, une pièce cachée sous l'un, 20 parties chacun avec stratégie « garde » puis stratégie « change ».</p>`,
+ h1:"Au départ, tu as 1 chance sur 3 d'avoir choisi le bon coffre. Cette probabilité change-t-elle quand le maître ouvre un coffre vide ?",
+ h2:"Les 2 chances sur 3 que le cadeau soit ailleurs se retrouvent toutes sur le coffre qui reste.",
+ a:"Il faut changer : tu gagnes 2 fois sur 3 au lieu de 1 fois sur 3.",
+ fact:"C'est le problème de Monty Hall, du nom d'un animateur de jeu télé. Même des mathématiciens ont d'abord pensé que c'était 50-50.",
+ bonus:"Même jeu avec 100 coffres : le maître en ouvre 98 vides. Garder ou changer ? (Changer : 99 chances sur 100)"},
+{t:"Combien de carrés ?",c:"Géométrie",lv:4,
+ story:"Tu construis un plancher dans Fortnite : 4 cases sur 4. Combien de carrés différents, de toutes tailles, peut-on compter ?",
+ q:`<p>Attention, il n'y a pas que les 16 petits carrés. Comptez aussi les carrés de 2×2, 3×3 et 4×4 cases, à tous les emplacements possibles.</p>`,
+ h1:"Il y a 16 carrés de 1×1. Combien de carrés de 2×2 peux-tu poser sur une grille 4×4 ?",
+ h2:"Les carrés de 2×2 : 3 positions à l'horizontale, 3 à la verticale, soit 9.",
+ a:"30 carrés. 16 + 9 + 4 + 1 = 30.",
+ fact:"La somme 1² + 2² + 3² + 4² donne ce total. Pour une grille 5×5, ça donne 55.",
+ bonus:"Combien de carrés dans une grille 8×8 ? (Réponse : 204)"},
+{t:"Le message en zigzag",c:"Cryptographie",lv:5,
+ story:"Dernier code avant le Boss. Le Glitch écrit son message en zigzag sur 3 lignes, comme un parcours de montagnes russes, puis lit ligne par ligne.",
+ q:`<span class="code">LSNTDAEOSIAATNDMIBFLEEN</span><p>Les lignes du zigzag ont respectivement 6, 11 et 6 lettres. Reconstitue le message.</p>`,
+ h1:"Coupe le message en 3 morceaux : 6 lettres, 11 lettres, 6 lettres.",
+ h2:"Ligne du haut : LSNTDA. Elle donne les lettres 1, 5, 9, 13, 17 et 21 du message. Les lettres du milieu sont en 2, 4, 6, 8...",
+ a:"LE BOSS FINAL ATTEND DEMAIN",
+ fact:"Ce chiffre s'appelle la « clôture » ou rail fence. Il a servi pendant la guerre de Sécession aux États-Unis.",
+ bonus:"Chiffre ton propre message avec 4 lignes et fais deviner la méthode."},
+{t:"Le Boss final",c:"Mission finale",lv:5,
+ story:"Dernière porte. Le Glitch est coincé dans le coffre-fort du QG. Pour récupérer les cadeaux, il faut le code à 4 chiffres. Il est caché dans vos réponses.",
+ q:`<p>Code : <b>la réponse du jour 2</b> (2 chiffres), puis <b>la réponse du jour 11</b> (2 chiffres : mets un 0 devant si besoin).</p><span class="code">_ _ _ _</span><p>Si vous avez un cadenas, essayez-le. Sinon, dites le code à voix haute au Glitch (un parent).</p>`,
+ h1:"Jour 2 : la suite. Jour 11 : la tempête.",
+ h2:"La réponse du jour 2 est 42. La réponse du jour 11 est 5.",
+ a:"4205",
+ fact:"Bravo, vous avez résolu 24 énigmes en 24 jours. Le Glitch est vaincu, Noël est sauvé.",
+ bonus:"Dernier défi : inventez ensemble une énigme pour papa, maman ou un copain, et faites-la lui résoudre.",
+ parent:"Idée : fermez un petit coffre ou une boîte avec un cadenas 4205. Dedans, le cadeau commun ou un gros chocolat."}
+];
+
+/* Indices (exemple puis coup de pouce), question de validation et réponses acceptées */
+const P={
+1:{h1:"Exemple avec ce code : le mot CHAT s'écrit XSZG. Compare C → X, H → S, A → Z, T → G. Que remarques-tu sur la place des lettres dans l'alphabet ?",h2:"Écris l'alphabet de A à M sur une ligne, puis de Z à N sous elle, en reculant. Chaque lettre du message se remplace par celle qui est en face.",ask:"Écris le message déchiffré",chk:{inc:["glitchavolenoel"]}},
+2:{h1:"Exemple : pour 1, 3, 5, 7, on ajoute 2 à chaque fois. Ici, calcule l'écart entre chaque nombre et le suivant.",h2:"Les écarts augmentent de 2 à chaque fois, ça te donne le nombre suivant. Pour la règle, essaie de couper chaque nombre en un produit de deux nombres qui se suivent.",ask:"Quel est le nombre suivant ?",chk:{tok:["42"]}},
+3:{h1:"Exemple : « 2 · 3 · 3 » veut dire 2 cases vides, 3 pleines, 3 vides, soit 8 cases en tout.",h2:"Colorie d'abord les lignes 6 puis 1, et regarde quelle forme se dessine petit à petit.",ask:"Qu'est-ce qui apparaît dans la grille ?",chk:{inc:["sapin"]}},
+4:{h1:"Exemple : SAPIN mélangé donne NISAP. Les lettres sont les mêmes, seul l'ordre change.",h2:"Le premier sert à casser des arbres et des rochers. Le troisième te fait descendre de l'avion.",ask:"Écris les 5 mots remis en ordre",chk:{inc:["pioche","bouclier","parachute","tempete","coffre"]}},
+5:{h1:"Pense à la mer : pourquoi flotte-t-on plus facilement dans la mer que dans une piscine ?",h2:"Fais l'essai : ajoute une chose en remuant, cuillère par cuillère, et regarde l'œuf à chaque fois.",ask:"Qu'as-tu ajouté à l'eau pour faire flotter l'œuf ?",chk:{inc:["sel"]}},
+6:{h1:"Exemple : 00011 vaut 2 + 1 = 3, donc la lettre C (A = 1, B = 2, C = 3).",h2:"Si un groupe te bloque, saute-le et fais les autres : le mot se devine souvent avant la fin.",ask:"Quel est le mot ?",chk:{inc:["sapin"]}},
+7:{h1:"Exemple : si le code est 123 et que tu essaies 134, le 1 est juste et bien placé, le 3 est juste mais mal placé, le 4 est faux.",h2:"Commence par 738 : tu peux barrer 7, 3 et 8 pour de bon. Que dit alors 780 ?",ask:"Quel est le code à 3 chiffres ?",chk:{tok:["042"]}},
+8:{q:`<p>Deux portes : <b>A</b> et <b>B</b>. L'une mène au trésor, l'autre à la lave. Deux gardes : l'un dit toujours la vérité, l'autre ment toujours, et tu ne sais pas lequel est lequel.</p><p>Tu peux poser <b>une seule question</b> à <b>un seul</b> garde. Quelle question te garantit de trouver la bonne porte ?</p><p>Test : tu poses ta question, et le garde montre la <b>porte A</b>. Quelle porte choisis-tu ?</p>`,h1:"Si tu demandes simplement « Quelle porte mène au trésor ? », le sincère montre la bonne et le menteur la mauvaise. Tu ne peux pas savoir. Il faut une question qui donne la même réponse avec les deux gardes.",h2:"Ta question doit parler de ce que l'autre garde dirait. Que se passe-t-il quand on ment sur un mensonge ?",ask:"Le garde montre la porte A : tu choisis A ou B ?",chk:{tok:["b"]}},
+9:{h1:"Exemple : Paris, Athènes, Rome donnent les lettres P, A, R : le mot est PAR.",h2:"Les trois premières sont des capitales européennes. La dernière s'écrit X-I-apostrophe-A-N, c'est la plus dure.",ask:"Quel mot forment les initiales ?",chk:{inc:["roblox"]}},
+10:{h1:"Exemple : S s'écrit ... (3 points), O s'écrit --- (3 traits), donc SOS s'écrit ... --- ...",h2:"Le premier mot commence par V (...-) et le deuxième par R (.-.). Tu les as sûrement vus à la fin d'une partie.",ask:"Quel est le message ?",chk:{inc:["victoryroyale"]}},
+11:{h1:"Exemple : 80 divisé par 2 donne 40, puis 20, puis 10. Fais pareil avec 1600 et compte les étapes jusqu'à passer sous 100.",h2:"Pour l'aire : un cercle de diamètre 2 a une aire 4 fois plus grande qu'un cercle de diamètre 1. Répète ça à chaque phase.",ask:"Nombre de phases et division de la surface (ex. : 3 et 64)",chk:{tok:["5","1024"]}},
+12:{h1:"Regarde la bouteille avant d'ajouter le comprimé : quel liquide est en haut, lequel est en bas ?",h2:"Le comprimé produit du gaz. Que fait une bulle de gaz quand elle est dans un liquide ?",ask:"Quel liquide reste toujours au-dessus ?",chk:{inc:["huile"]}},
+13:{h1:"Exemple : LOL se lit pareil à l'endroit et à l'envers. C'est un palindrome.",h2:"Trois mots ont 3 lettres, un en a 4 et deux en ont 5.",ask:"Écris les 6 palindromes",chk:{inc:["ete","radar","kayak","non","elle","sos"]}},
+14:{h1:"Exemple : B2 veut dire ligne B, colonne 2, ce qui donne la lettre Z.",h2:"Trouve tes 6 lettres une par une. Elles forment ce que l'on cherche dans une chasse.",ask:"Quel mot se cache ?",chk:{inc:["tresor"]}},
+15:{h1:"Exemple avec la clé BA : le mot CAT devient DAU. La clé se répète (B, A, B) et chaque lettre avance de la valeur de la lettre de la clé (A = 0, B = 1...).",h2:"Ici, SKIN donne les décalages 18, 10, 8, 13 qui se répètent. Pour décoder, on recule : la lettre U moins 18 donne la lettre C.",ask:"Écris le message déchiffré",chk:{inc:["surprise","frigo"]}},
+16:{h1:"Exemple : je donne la moitié de mes billes et il m'en reste 5. Au départ j'en avais 10. On remonte le calcul à l'envers.",h2:"Si tu as donné un quart, il te restait les trois quarts. 9 est les trois quarts de combien ?",ask:"Combien de pièces au départ ?",chk:{tok:["36"]}},
+17:{h1:"Exemple : 2 pommes et 1 poire coûtent 5, et 1 pomme et 1 poire coûtent 3. Quand on compare, la pomme seule coûte 2.",h2:"Additionne les deux achats : combien d'objets et combien de pièces au total ?",ask:"Prix d'un médikit et d'une potion",chk:{tok:["5","2"]}},
+18:{h1:"Exemple : départ (0, 0) face au nord. AVANCE 2 donne (0, 2). TOURNE À DROITE : tu regardes vers l'est. AVANCE 1 donne (1, 2).",h2:"Dessine une grille. Après chaque ligne du programme, note la position et la direction.",ask:"Position finale, écrite (x, y)",chk:{inc:["20"]}},
+19:{h1:"Exemple : « Je suis blanc, froid, et je fonds au soleil » a pour réponse un bonhomme de neige.",h2:"Le 2 se laisse sur le sable. Le 5 se trouve dans une maison à étage. Le 6 sert à se sécher.",ask:"Écris les 6 réponses",chk:{inc:["peigne","pas","eponge","bouteille","escalier","serviette"]}},
+20:{h1:"Méthode : suppose qu'un suspect est le voleur, regarde si chaque phrase est vraie ou fausse, et compte les menteurs. Il doit y en avoir exactement un.",h2:"Si le Lama est le voleur, il y a 3 menteurs : trop. Essaie un autre suspect.",ask:"Qui est le voleur ?",chk:{inc:["robot"]}},
+21:{h1:"Imagine 100 coffres : tu en choisis un (1 chance sur 100). Le maître ouvre 98 coffres vides. Tu gardes ou tu changes ?",h2:"Fais le test avec les trois gobelets : 10 parties chacun avec « je garde », puis 10 parties avec « je change ». Compte les victoires.",ask:"Tu gardes ou tu changes ?",chk:{inc:["chang"]},bonus:"Dessine les 3 cas possibles (le cadeau est dans le coffre 1, 2 ou 3) et regarde ce qui arrive si tu changes."},
+22:{h1:"Exemple : dans une grille 2×2, il y a 4 petits carrés et 1 grand : 5 carrés en tout.",h2:"Dans une grille 4×4, les carrés de 2×2 : 3 positions en largeur et 3 en hauteur. Fais pareil pour 3×3 et 4×4.",ask:"Combien de carrés en tout ?",chk:{tok:["30"]}},
+23:{h1:"Exemple avec ABCDEFG en zigzag sur 3 lignes : ligne 1 : A E, ligne 2 : B D F, ligne 3 : C G. Le message codé est AE BDF CG.",h2:"Ici les lignes ont 6, 11 et 6 lettres. Remplis le zigzag en commençant par la ligne du haut, puis le milieu.",ask:"Écris le message déchiffré",chk:{inc:["bossfinalattenddemain"]}},
+24:{h1:"Les deux nombres sont des réponses des jours précédents. Relis ton carnet de missions.",h2:"Le jour 2 : la suite. Le jour 11 : la tempête.",ask:"Quel est le code à 4 chiffres ?",chk:{tok:["4205"]}}
+};
+P[3].q=undefined;
+Object.keys(P).forEach(k=>{const o=P[k];Object.keys(o).forEach(f=>{if(o[f]!==undefined)D[k-1][f]=o[f]})});
+function norm(s){return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/(\d)[\s.  ]+(?=\d{3}\b)/g,'$1')}
+function check(n,v){
+  const c=D[n-1].chk,t=norm(v),sq=t.replace(/[^a-z0-9]/g,''),tk=t.split(/[^a-z0-9]+/).filter(Boolean);
+  return (c.inc||[]).every(w=>sq.includes(w))&&(c.tok||[]).every(w=>tk.includes(w));
+}
+
+
+const G={
+1:`<p>Le Glitch lit l'alphabet à l'envers : A devient Z, B devient Y, etc. Voici la table (les deux lignes se répondent dans les deux sens) :</p><span class="code">A B C D E F G H I J K L M
+Z Y X W V U T S R Q P O N</span><p>Exemple : CHAT s'écrit XSZG. Pour le premier mot du message : O donne L et V donne E, donc LE. Il suffit de faire pareil pour les autres lettres.</p>`,
+3:`<p>Chaque ligne fait 8 cases. Le 1er nombre = cases vides, le 2e = cases pleines, le 3e = cases vides, etc. Exemple L1 : 3 + 2 + 3 = 8 cases (3 vides, 2 pleines, 3 vides). Vérifiez que chaque ligne fait bien 8 : c'est un bon moyen de repérer une erreur.</p>`,
+6:`<p>Chaque groupe de 5 chiffres est un nombre écrit en binaire. De gauche à droite, les cases valent <b>16, 8, 4, 2, 1</b>. On additionne les valeurs là où il y a un 1.</p><span class="code">16  8  4  2  1
+ 0  0  1  1  0   donne 4 + 2 = 6, la lettre F</span><p>Table des lettres : A=1 B=2 C=3 D=4 E=5 F=6 G=7 H=8 I=9 J=10 K=11 L=12 M=13 N=14 O=15 P=16 Q=17 R=18 S=19 T=20 U=21 V=22 W=23 X=24 Y=25 Z=26.</p><p>Premier groupe du jour : 10011 donne 16 + 2 + 1 = 19, la lettre S. Les quatre autres se font de la même façon.</p>`,
+7:`<p>Raisonnement, étape par étape (à garder pour la fin) :</p><ol><li>738 : aucun chiffre juste, on barre 7, 3 et 8.</li><li>780 : il reste le 0, qui est dans le code. Il est en 3e position dans l'essai, mais « mal placé », donc le 0 n'est pas en 3e position.</li><li>206 : deux chiffres justes, tous mal placés. Le 0 en est un, et il n'est pas en 2e position non plus. Donc le 0 est en 1re position.</li><li>682 : un seul juste et bien placé. Le 8 est barré, le 6 ne peut pas être en 1re position (le 0 y est), donc le 2 est en 3e position. Le code est 0 _ 2.</li><li>206 avait deux justes (0 et 2), donc le 6 est faux. 614 en a un juste mal placé : ce n'est ni le 6, ni le 1 (en 2e position il serait bien placé), donc c'est le 4, en 2e position.</li></ol>`,
+8:`<p>Imagine que le trésor est derrière la porte B. Deux cas :</p><ul><li>Tu interroges le garde sincère. Il dit la vérité sur ce que le menteur répondrait. Le menteur montrerait la mauvaise porte (A), donc il te dit « A ».</li><li>Tu interroges le menteur. Il ment sur ce que le sincère répondrait. Le sincère montrerait la bonne porte (B), donc le menteur te dit « A ».</li></ul><p>Dans les deux cas, on te montre la mauvaise porte. Tu choisis donc l'autre. Dans le test du jour, le garde montre A : la bonne porte est B.</p>`,
+10:`<p>Un point = signal court, un trait = signal long. Les lettres sont séparées par un petit espace, les mots par un grand espace. Voici l'alphabet :</p><span class="code">A .-    B -...  C -.-.  D -..   E .
+F ..-.  G --.   H ....  I ..    J .---
+K -.-   L .-..  M --    N -.    O ---
+P .--.  Q --.-  R .-.   S ...   T -
+U ..-   V ...-  W .--   X -..-  Y -.--
+Z --..</span><p>Pour jouer : un joueur tape ou allume la lampe (court / long), l'autre note et décode.</p>`,
+14:`<p>Chaque coordonnée se lit en deux temps : la lettre donne la ligne, le chiffre donne la colonne. Exemple : B2 = ligne B, colonne 2. Lisez les 6 coordonnées dans l'ordre, et notez chaque lettre trouvée au fur et à mesure.</p>`,
+15:`<p>C'est le code le plus long du calendrier. Voici la méthode, avec une table de valeurs :</p><span class="code">A=0  B=1  C=2  D=3  E=4  F=5  G=6  H=7  I=8
+J=9  K=10 L=11 M=12 N=13 O=14 P=15 Q=16 R=17
+S=18 T=19 U=20 V=21 W=22 X=23 Y=24 Z=25</span><ol><li>Écrivez le message codé en une ligne, une lettre par case (papier quadrillé).</li><li>Écrivez la clé SKIN sous les lettres en la répétant : S K I N S K I N... On saute les espaces, mais la clé continue d'un mot à l'autre.</li><li>Pour chaque lettre : valeur de la lettre codée moins valeur de la lettre de la clé. Si le résultat est négatif, on ajoute 26. Puis on retrouve la lettre avec la table.</li></ol><p>Exemple, début du message URMEURM :<br>U (20) − S (18) = 2, donc C<br>R (17) − K (10) = 7, donc H<br>M (12) − I (8) = 4, donc E<br>E (4) − N (13) = −9, plus 26 = 17, donc R<br>Cela donne CHER... Les autres lettres se font pareil.</p>`,
+21:`<p>Le test avec trois gobelets : l'un cache une pièce, l'autre choisit un gobelet. Celui qui cache soulève ensuite un gobelet vide parmi les deux non choisis, et le joueur décide de garder ou de changer. Faites 10 à 20 parties avec « je garde », puis autant avec « je change », et notez les victoires.</p><p>Résultat attendu : « changer » gagne environ 2 fois sur 3. Explication : au départ, le gobelet choisi a 1 chance sur 3. Ouvrir un gobelet vide ne change pas ça. Les 2 chances sur 3 restantes se retrouvent donc toutes sur l'autre gobelet fermé.</p>`,
+23:`<p>Le message fait 23 lettres. Dessinez 23 petites cases numérotées, et reliez-les en zigzag sur 3 lignes : la ligne du haut reçoit les cases 1, 5, 9, 13, 17, 21. La ligne du milieu reçoit 2, 4, 6, 8... (les pairs). La ligne du bas reçoit 3, 7, 11, 15, 19, 23.</p><p>Remplissez ensuite : LSNTDA dans la ligne du haut, EOSIAATNDMI dans celle du milieu, BFLEEN dans celle du bas. Puis lisez les cases dans l'ordre 1, 2, 3, 4...</p><p>Début du résultat : case 1 = L, case 2 = E, case 3 = B, case 4 = O, case 5 = S... soit LEBOSS...</p>`
+};
+Object.keys(G).forEach(k=>{D[k-1].guide=G[k]});
+D[14].h1="Exemple : message CAT, clé BA. On écrit la clé sous le message : C A T avec B A B dessous. Chaque lettre avance du nombre de la lettre du dessous (A=0, B=1, C=2...). C avance de 1 : D. A avance de 0 : A. T avance de 1 : U. Le code est DAU. Ici, il faut faire l'inverse : reculer.";
+D[14].h2="Le mot-clé SKIN, écrit sous le message et répété, donne les valeurs 18, 10, 8, 13. Premier calcul : U est la lettre 20, on recule de 18, ça donne 2, c'est la lettre C. Le guide pour parents détaille la suite.";
+
+const KEY='avent-glitch-2026:'+location.pathname;
+let done={};
+try{
+  let raw=localStorage.getItem(KEY);
+  if(raw===null&&!/\/pote\/?/.test(location.pathname))raw=localStorage.getItem('avent-glitch-2026'); /* reprise de l'ancienne sauvegarde */
+  done=JSON.parse(raw||'{}');
+}catch(e){done={}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}}
+let parentMode=false,hinted=false,mute=false;
+const CAT={Cryptographie:['#ff5c7a','🔐'],Maths:['#8be9ff','➗'],Informatique:['#b69cff','💾'],Binaire:['#b69cff','💾'],Langue:['#ffd166','🔤'],Science:['#6ee7a8','🧪'],Logique:['#ff9f5c','🧠'],'Géographie':['#5cc8ff','🌍'],Programmation:['#b69cff','🤖'],'Probabilités':['#ff9f5c','🎲'],'Géométrie':['#8be9ff','📐'],'Coordonnées':['#5cc8ff','🧭'],'Mission finale':['#ffd166','👑'],def:['#8be9ff','⭐']};
+const RANKS=[[0,'Noob'],[3,'Apprenti'],[8,'Joueur'],[14,'Pro'],[20,'Maître'],[24,'Légende']];
+let AC=null;
+function sfx(good,soft){
+  if(mute)return;
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    const seq=soft?[[520,.05]]:good?[[523,.1],[659,.1],[784,.18]]:[[200,.15],[150,.2]];
+    let t=AC.currentTime;
+    seq.forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=good?'square':'sawtooth';o.frequency.value=f;g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d);t+=d});
+  }catch(e){}
+}
+function boom(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const cv=document.getElementById('conf'),x=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;
+  const cols=['#ff5c7a','#8be9ff','#ffd166','#6ee7a8','#b69cff'];
+  const p=Array.from({length:140},()=>({x:innerWidth/2,y:innerHeight/3,vx:(Math.random()-.5)*14,vy:-Math.random()*14-3,s:5+Math.random()*7,c:cols[Math.random()*5|0],r:Math.random()*6}));
+  let f=0;(function a(){x.clearRect(0,0,cv.width,cv.height);p.forEach(q=>{q.vy+=.35;q.x+=q.vx;q.y+=q.vy;q.r+=.2;x.save();x.translate(q.x,q.y);x.rotate(q.r);x.fillStyle=q.c;x.fillRect(-q.s/2,-q.s/2,q.s,q.s*.6);x.restore()});if(++f<110)requestAnimationFrame(a);else x.clearRect(0,0,cv.width,cv.height)})();
+}
+(function(){const s=document.getElementById('snow');for(let i=0;i<28;i++){const e=document.createElement('i');e.style.left=Math.random()*100+'%';e.style.animationDuration=(7+Math.random()*9)+'s';e.style.animationDelay=(-Math.random()*12)+'s';e.style.width=e.style.height=(3+Math.random()*5)+'px';s.appendChild(e)}})();
+document.getElementById('snd').onclick=function(){mute=!mute;this.textContent='Son : '+(mute?'non':'oui');this.setAttribute('aria-pressed',!mute)};
+const now=new Date();
+function unlocked(n){
+  if(parentMode)return true;
+  const y=now.getFullYear();
+  if(y>2026)return true;
+  return y===2026 && now.getMonth()===11 && now.getDate()>=n;
+}
+const grid=document.getElementById('grid');
+const ov=document.getElementById('ov'),card=document.getElementById('card');
+function dateLabel(n){return new Date(2026,11,n).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}
+function renderGrid(){
+  grid.innerHTML='';
+  D.forEach((d,i)=>{
+    const n=i+1,b=document.createElement('button');
+    const ok=unlocked(n);
+    const isToday=now.getFullYear()===2026&&now.getMonth()===11&&now.getDate()===n;
+    b.className='door '+(ok?'open':'locked')+(done[n]?' done':'')+(isToday?' today':'');
+    const ct=CAT[d.c]||CAT.def;b.style.setProperty('--cc',ct[0]);
+    b.innerHTML='<span class="ic">'+(ok?ct[1]:'🔒')+'</span><b>'+n+'</b><small>'+(ok?'★'.repeat(d.lv):'Verrou')+'</small>';
+    b.setAttribute('aria-label','Jour '+n+(ok?'':' verrouillé'));
+    if(!ok)b.setAttribute('aria-disabled','true');
+    b.onclick=()=>{if(!unlocked(n)){sfx(false);return}sfx(true,true);b.classList.add('flip');setTimeout(()=>{b.classList.remove('flip');openDay(n)},260)};
+    grid.appendChild(b);
+  });
+  const c=Object.keys(done).filter(k=>done[k]).length;
+  document.getElementById('fill').style.width=(c/24*100)+'%';
+  document.getElementById('xptxt').textContent=c+' / 24 missions réussies';
+  let r='Noob';RANKS.forEach(x=>{if(c>=x[0])r=x[1]});
+  document.getElementById('rank').textContent=r;
+  document.getElementById('coins').textContent=Object.keys(done).reduce((s,k)=>s+(typeof done[k]==='number'?done[k]:(done[k]?D[k-1].lv*10:0)),0);
+}
+function openDay(n){
+  const d=D[n-1];hinted=false;
+  card.innerHTML=
+   '<div class="top"><div><p class="day">JOUR '+n+' · '+dateLabel(n)+'</p><h2 id="ttl">'+d.t+'</h2></div><button class="x" id="cl" aria-label="Fermer">✕</button></div>'+
+   '<div class="tags"><span class="tag">'+d.c+'</span><span class="tag lv">Niveau '+'★'.repeat(d.lv)+'☆'.repeat(5-d.lv)+'</span></div>'+
+   '<div class="story-row"><img class="av" src="../img/glitch.jpg" alt="" onerror="this.remove()"><p class="story">'+d.story+'</p></div><div class="q">'+d.q+'</div>'+
+   '<details data-h><summary>Indice 1 : un exemple</summary><div>'+d.h1+'</div></details>'+
+   '<details data-h><summary>Indice 2</summary><div>'+d.h2+'</div></details>'+
+   '<details class="ans" data-h><summary>Voir la réponse</summary><div><b>'+d.a+'</b></div></details>'+
+   '<div class="fact"><b>Le savais-tu ?</b> '+d.fact+'</div>'+
+   '<details><summary>Défi bonus</summary><div>'+d.bonus+'</div></details>'+
+   (d.guide?'<details class="guide"><summary>Guide pour les parents</summary><div>'+d.guide+'</div></details>':'')+
+   (d.parent?'<p class="parent">Parent : '+d.parent+'</p>':'')+
+   (done[n]
+     ?'<p class="win">Mission réussie ✔ +'+(typeof done[n]==='number'?done[n]:d.lv*10)+' pièces</p>'+(n===24?'<div class="victory"><img src="../img/victoire.jpg" alt="" onerror="this.remove()"><h3>Le Glitch est vaincu !</h3><p>Noël est sauvé. Allez chercher le cadeau !</p></div>':'')
+     :'<form class="val" id="vf"><label for="vi">'+d.ask+'</label><div class="row"><input id="vi" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn ok" type="submit">Valider</button></div><p class="fb" id="fb" role="status"></p></form>')+
+   (parentMode&&!done[n]?'<div class="actions"><button class="btn" id="pv" type="button">Valider sans réponse (parent)</button></div>':'');
+  document.getElementById('cl').onclick=close;
+  const vf=document.getElementById('vf');
+  if(vf)vf.onsubmit=e=>{e.preventDefault();const v=document.getElementById('vi').value;
+    if(check(n,v)){done[n]=d.lv*10+(hinted?0:5);save();sfx(true);boom();renderGrid();openDay(n)}
+    else{sfx(false);document.getElementById('fb').textContent='Pas encore. Relis l’énoncé et ouvre un indice si tu veux.';vf.classList.remove('shake');void vf.offsetWidth;vf.classList.add('shake')}};
+  const pv=document.getElementById('pv');
+  if(pv)pv.onclick=()=>{done[n]=d.lv*10;save();renderGrid();openDay(n)};
+  if(n===3){
+    const px=document.getElementById('px');
+    for(let i=0;i<64;i++){const c=document.createElement('button');c.setAttribute('aria-label','case '+(i+1));c.onclick=()=>c.classList.toggle('on');px.appendChild(c)}
+  }
+  card.querySelectorAll('details[data-h]').forEach(x=>x.addEventListener('toggle',()=>{if(x.open)hinted=true}));
+  ov.classList.add('show');ov.scrollTop=0;document.getElementById('cl').focus();
+}
+function close(){ov.classList.remove('show')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+ov.addEventListener('click',e=>{if(e.target===ov)close()});
+document.getElementById('pbtn').onclick=function(){
+  parentMode=!parentMode;this.classList.toggle('on',parentMode);this.setAttribute('aria-pressed',parentMode);renderGrid();
+};
+document.getElementById('rst').onclick=function(){if(this.dataset.s!=='1'){this.dataset.s='1';this.textContent='Cliquer encore pour confirmer';return}done={};save();this.dataset.s='';this.textContent='Recommencer à zéro sur cet appareil';renderGrid()};
+renderGrid();
+</script>
+</body>
+</html>
