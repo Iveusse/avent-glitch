@@ -83,6 +83,11 @@ details.ans{border:2px dashed var(--coral)}
 .val input{flex:1;min-width:0;font:inherit;font-size:18px;padding:10px 12px;border-radius:10px;border:2px solid var(--panel2);background:var(--panel);color:var(--ink)}
 .fb{margin:8px 0 0;color:var(--coral);font-weight:700;min-height:1.4em}
 .win{margin:16px 0 0;padding:12px;border-radius:12px;background:var(--bg);border:2px solid var(--good);color:var(--good);font-weight:800}
+.sv{margin:8px 0 14px}
+.sv label{display:block;margin-bottom:6px;color:var(--muted)}
+.sv textarea{width:100%;font:inherit;font-family:var(--mono);font-size:13px;padding:8px;border-radius:10px;border:2px solid var(--panel2);background:var(--bg);color:var(--ink)}
+.sv .row{display:flex;gap:10px;margin-top:8px}
+#svm{margin:8px 0 0;font-weight:700;color:var(--gold);min-height:1.3em}
 .guide{border:2px dotted var(--gold)}
 .guide summary{color:var(--gold)}
 .guide ol,.guide ul{padding-left:20px;margin:6px 0}
@@ -149,6 +154,7 @@ details.ans{border:2px dashed var(--coral)}
       <li>Matériel : jour 3 papier quadrillé, jour 5 œuf, sel et verres, jour 12 bouteille, huile, colorant alimentaire et comprimé effervescent, jour 21 trois gobelets et une pièce, jour 24 petit cadenas à 4 chiffres (facultatif).</li>
       <li>Idée récompense : jours 15 et 24, la réponse désigne un endroit où vous pouvez cacher une petite surprise.</li>
     </ul>
+    <div class="sv"><label for="code"><b>Code de sauvegarde</b> : pour garder la progression en changeant d'appareil ou de navigateur.</label><textarea id="code" rows="2" spellcheck="false" placeholder="Clique sur Exporter pour obtenir ton code, ou colle un code ici puis clique sur Importer."></textarea><div class="row"><button class="btn" id="exp" type="button">Exporter</button><button class="btn" id="imp" type="button">Importer</button></div><p id="svm" role="status"></p></div>
     <p><button class="btn" id="rst" type="button">Recommencer à zéro sur cet appareil</button></p>
   </details>
 </main>
@@ -533,6 +539,22 @@ document.getElementById('pbtn').onclick=function(){
   parentMode=!parentMode;this.classList.toggle('on',parentMode);this.setAttribute('aria-pressed',parentMode);renderGrid();
 };
 document.getElementById('rst').onclick=function(){if(this.dataset.s!=='1'){this.dataset.s='1';this.textContent='Cliquer encore pour confirmer';return}done={};save();this.dataset.s='';this.textContent='Recommencer à zéro sur cet appareil';renderGrid()};
+(function(){
+  const ta=document.getElementById('code'),m=document.getElementById('svm');
+  document.getElementById('exp').onclick=()=>{
+    const c='AG1:'+btoa(JSON.stringify(done));ta.value=c;ta.focus();ta.select();
+    let ok=false;try{navigator.clipboard.writeText(c).then(()=>{m.textContent='Code copié. Colle-le dans « Importer » sur l\u2019autre appareil.'},()=>{m.textContent='Copie le code ci-dessus à la main.'});ok=true}catch(e){}
+    if(!ok)m.textContent='Copie le code ci-dessus à la main.';
+  };
+  document.getElementById('imp').onclick=()=>{
+    try{
+      const s=ta.value.trim();if(!s.startsWith('AG1:'))throw 0;
+      const o=JSON.parse(atob(s.slice(4)));const n={};
+      Object.keys(o).forEach(k=>{if(+k>=1&&+k<=24&&(typeof o[k]==='number'||o[k]===true))n[k]=o[k]});
+      done=n;save();renderGrid();m.textContent='Progression importée : '+Object.keys(n).length+' mission(s).';
+    }catch(e){m.textContent='Code invalide. Copie-le en entier depuis « Exporter ».'}
+  };
+})();
 renderGrid();
 </script>
 </body>
